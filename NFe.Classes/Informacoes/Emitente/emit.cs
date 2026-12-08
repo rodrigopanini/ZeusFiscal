@@ -17,14 +17,12 @@ namespace NFe.Classes.Informacoes.Emitente
             get { return _cnpj; }
             set
             {
-                if (string.IsNullOrEmpty(value)) return;
-                if (string.IsNullOrEmpty(_cpf))
-                    _cnpj = Regex.Match(value, @"\d+").Value;
-
-                else
-                {
+                if (string.IsNullOrEmpty(value)) 
+                    return;
+                if (!string.IsNullOrEmpty(_cpf))
                     throw new ArgumentException(ErroCpfCnpjPreenchidos);
-                }
+
+                _cnpj = value;
             }
         }
 
@@ -36,13 +34,12 @@ namespace NFe.Classes.Informacoes.Emitente
             get { return _cpf; }
             set
             {
-                if (string.IsNullOrEmpty(value)) return;
-                if (string.IsNullOrEmpty(_cnpj))
-                    _cpf = Regex.Match(value, @"\d+").Value;
-                else
-                {
+                if (string.IsNullOrEmpty(value)) 
+                    return;
+                if (!string.IsNullOrEmpty(_cnpj))
                     throw new ArgumentException(ErroCpfCnpjPreenchidos);
-                }
+
+                _cpf = value;
             }
         }
 
@@ -100,6 +97,18 @@ namespace NFe.Classes.Informacoes.Emitente
         ///     C21 - Código de Regime Tributário
         /// </summary>
         public CRT CRT { get; set; }
+
+        public int? tpRegimeIBSCBS { get; set; }
+        public bool ShouldSerializetpRegimeIBSCBS()
+        {
+            return tpRegimeIBSCBS != null;
+        }
+
+        /// <summary>
+        ///     C22 - Inscrição do emitente na Suframa
+        ///     <para>8 a 9 dígitos. Obrigatório nas operações com CBS alíquota zero em áreas ZFM/ALC (arts. 451 e 466 da LC 214/25).</para>
+        /// </summary>
+        public string ISUFEmit { get; set; }
 
     }
 }

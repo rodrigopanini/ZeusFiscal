@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Net;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using CTe.AppTeste.Dao;
@@ -44,7 +43,6 @@ namespace CTe.AppTeste.NetCore
     {
         private static void Main(string[] args)
         {
-            ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
             Console.WriteLine("Bem vindo aos teste de CT-e com suporte ao NetStandard 2.0!");
             Console.WriteLine("Este exemplo necesita do arquivo Configuração.xml já criado.");
             Console.WriteLine("Caso necessite criar, utilize o app 'CTe.AppTeste'.");
@@ -110,6 +108,9 @@ namespace CTe.AppTeste.NetCore
                         break;
                     case 10:
                         await EventoDesacordoCTe();
+                        break;
+                    case 11:
+                        await EventoCancelaDesacordoCTe();
                         break;
                 }
 
@@ -366,6 +367,23 @@ namespace CTe.AppTeste.NetCore
 
             var servico = new EventoDesacordo(sequenciaEvento, chave, cnpj, indPres, obs);
             var retorno = await servico.DiscordarAsync(configuracaoServico);
+
+            OnSucessoSync(new RetornoEEnvio(retorno));
+        }
+
+        private static async Task EventoCancelaDesacordoCTe()
+        {
+            var config = new ConfiguracaoDao().BuscarConfiguracao();
+            //CarregarConfiguracoes(config);
+            var configuracaoServico = MontarConfiguracoes(config);
+
+            var cnpj = RequisitarInput("CNPJ Tomador");
+            var chave = RequisitarInput("Chave CTe");
+            var sequenciaEvento = int.Parse(RequisitarInput("Sequencia Evento"));
+            var nProtEventoDesacordo = RequisitarInput("Número do Protocolo do Evento de Desacordo");
+
+            var servico = new EventoCancelamentoDesacordo(sequenciaEvento, chave, cnpj, nProtEventoDesacordo);
+            var retorno = await servico.CancelarDesacordoAsync(configuracaoServico);
 
             OnSucessoSync(new RetornoEEnvio(retorno));
         }
